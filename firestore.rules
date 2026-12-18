@@ -1,0 +1,104 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function hasVerifiedEmail() {
+      return request.auth != null
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAuthority() {
+      return hasVerifiedEmail()
+        && (
+          ('role' in request.auth.token && request.auth.token.role == 'authority')
+          || ('admin' in request.auth.token && request.auth.token.admin == true)
+        );
+    }
+
+    function isOwner(userId) {
+      return hasVerifiedEmail() && request.auth.uid == userId;
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && request.resource.data.id == userId
+        && request.resource.data.role == (isAuthority() ? 'authority' : 'citizen')
+        && request.resource.data.keys().hasOnly([
+          'id', 'name', 'email', 'phone', 'role', 'photo', 'createdAt',
+          'impactScore', 'badge', 'ward'
+        ]);
+      allow update: if isOwner(userId)
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'phone', 'photo', 'ward'
+        ]);
+      allow delete: if false;
+    }
+
+    match /issues/{issueId} {
+      allow read: if hasVerifiedEmail();
+      allow create: if hasVerifiedEmail()
+        && request.resource.data.id == issueId
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.status in ['Reported', 'In Progress'];
+      // Only trusted authority accounts can resolve or close an issue
+      allow update: if (isAuthority()
+          && request.resource.data.id == resource.data.id
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.createdAt == resource.data.createdAt)
+        || (hasVerifiedEmail()
+          && request.resource.data.id == resource.data.id
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.status == resource.data.status
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'confirmationsCount', 'isStillActive', 'lastConfirmedAt',
+            'lastConfirmedPresent', 'stillActiveVotes', 'repairedVotes'
+          ])
+          && request.resource.data.isStillActive is bool
+          && request.resource.data.confirmationsCount is int
+          && request.resource.data.confirmationsCount >= resource.data.get('confirmationsCount', 0)
+          && request.resource.data.confirmationsCount <= resource.data.get('confirmationsCount', 0) + 1
+          && request.resource.data.lastConfirmedAt is string);
+      allow delete: if isAuthority();
+    }
+
+    match /reports/{reportId} {
+      allow read: if hasVerifiedEmail()
+        && (resource.data.userRef == request.auth.uid || isAuthority());
+      allow create: if hasVerifiedEmail()
+        && request.resource.data.id == reportId
+        && request.resource.data.userRef == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    match /verifications/{verificationId} {
+      allow read: if hasVerifiedEmail();
+      allow create: if hasVerifiedEmail()
+        && request.resource.data.id == verificationId
+        && request.resource.data.userRef == request.auth.uid;
+      allow update: if hasVerifiedEmail()
+        && resource.data.userRef == request.auth.uid
+        && request.resource.data.userRef == resource.data.userRef
+        && request.resource.data.issueRef == resource.data.issueRef;
+      allow delete: if false;
+    }
+
+    match /comments/{commentId} {
+      allow read: if hasVerifiedEmail();
+      allow create: if hasVerifiedEmail()
+        && request.resource.data.id == commentId
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.userRole == (isAuthority() ? 'authority' : 'citizen')
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 2000;
+      allow update, delete: if false;
+    }
+
+    match /test/{testId} {
+      allow read, write: if false;
+    }
+  }
+}

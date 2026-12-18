@@ -1,0 +1,6 @@
+# Robots.txt for RoadRadar
+User-agent: *
+Allow: /
+
+# Sitemaps (will be added once generated)
+# Sitemap: https://yourdomain.com/sitemap.xml

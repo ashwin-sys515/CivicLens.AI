@@ -1,0 +1,11 @@
+{
+  "name": "RoadRadar - CivicLens.AI",
+  "description": "Rapido-style real-time Road Hazard Radar: spot and pin potholes & open manholes, receive live proximity audio and voice alerts while driving.",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

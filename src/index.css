@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+/* ── Responsive Viewport Fix ──────────────────────────────────────────────────
+   dvh (dynamic viewport height) accounts for mobile browser chrome (address
+   bar) appearing/disappearing. Falls back to 100vh on older browsers.
+   env(safe-area-inset-*) handles iPhone notch + home indicator safe zones.
+────────────────────────────────────────────────────────────────────────────── */
+:root {
+  --vh: 1vh;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}
+
+/* Full-screen map shell — uses dvh for mobile browser chrome awareness */
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  /* dvh: accounts for collapsible browser UI on Android Chrome / Safari */
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none; /* prevent rubber-band scroll on iOS */
+  -webkit-overflow-scrolling: touch;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent; /* remove iOS tap flash */
+  }
+  body {
+    font-family: 'Inter', 'Outfit', system-ui, -apple-system, BlinkMacSystemFont,
+      'Segoe UI', Roboto, sans-serif;
+    background-color: #0f172a;
+    color: #f1f5f9;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    touch-action: manipulation; /* disables double-tap zoom on mobile */
+  }
+}
+
+/* ── Responsive App Shell ─────────────────────────────────────────────────── */
+.app-shell {
+  position: relative;
+  width: 100vw;
+  width: 100dvw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ── Safe Area Utilities (iOS notch / home indicator) ────────────────────── */
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 8px);
+}
+.pt-safe {
+  padding-top: max(env(safe-area-inset-top, 0px), 0px);
+}
+.pl-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+.pr-safe {
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* ── Bottom Sheet — uses dvh for reliable mobile heights ─────────────────── */
+.bottom-sheet-collapsed {
+  height: clamp(130px, 18vh, 176px);
+}
+.bottom-sheet-expanded {
+  height: min(75dvh, 80vh);
+}
+
+/* ── Modal max-height — dvh-aware ─────────────────────────────────────────── */
+.modal-body {
+  max-height: min(92dvh, 92vh);
+}
+
+/* ── Scrollable areas inside modals / bottom sheet ──────────────────────── */
+.scroll-smooth-touch {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+}
+
+/* ── No scrollbar utility ─────────────────────────────────────────────────── */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Custom minimal scrollbar for expanded panels */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* ── Animations ───────────────────────────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes bounceShort {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  30%       { transform: translateX(-50%) translateY(-6px); }
+  60%       { transform: translateX(-50%) translateY(-2px); }
+}
+@keyframes slideUpFull {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);   opacity: 1; }
+}
+
+.animate-fadeIn      { animation: fadeIn 0.22s ease-out both; }
+.animate-slideUp     { animation: slideUp 0.25s ease-out both; }
+.animate-bounce-short { animation: bounceShort 0.55s ease-out both; }
+.animate-slideUpFull { animation: slideUpFull 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+/* ── Desktop / Wide-screen centering helper ──────────────────────────────── */
+/* On large screens (≥1024px) constrain the app shell to a phone-like column */
+@media (min-width: 1024px) {
+  .desktop-center-shell {
+    /* On desktop, present a centered column with map on the right */
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    grid-template-rows: 100dvh;
+  }
+}

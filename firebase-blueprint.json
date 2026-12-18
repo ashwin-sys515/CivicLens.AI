@@ -1,0 +1,95 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile for citizens and municipal authorities",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "role": { "type": "string", "enum": ["citizen", "authority"] },
+        "photo": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "name", "email", "role"]
+    },
+    "Issue": {
+      "title": "Issue",
+      "description": "Civic infrastructure issue reported by citizens",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "clusterId": { "type": "string" },
+        "category": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "address": { "type": "string" },
+        "image": { "type": "string" },
+        "severity": { "type": "integer" },
+        "priority": { "type": "string", "enum": ["Critical", "High", "Medium", "Low"] },
+        "status": { "type": "string", "enum": ["Reported", "In Progress", "Resolved", "Verified", "Awaiting Verification", "Reopened"] },
+        "duplicateCount": { "type": "integer" },
+        "createdBy": { "type": "string" },
+        "createdByName": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "assignedTo": { "type": "string" },
+        "resolvedImage": { "type": "string" },
+        "resolutionNotes": { "type": "string" },
+        "resolvedAt": { "type": "string" }
+      },
+      "required": ["id", "category", "title", "latitude", "longitude", "status", "priority", "createdBy"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Individual citizen submission or joined report for an issue",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "issueRef": { "type": "string" },
+        "userRef": { "type": "string" },
+        "userName": { "type": "string" },
+        "image": { "type": "string" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "issueRef", "userRef", "description"]
+    },
+    "Verification": {
+      "title": "Verification",
+      "description": "Citizen verification vote and feedback for resolved issues",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "issueRef": { "type": "string" },
+        "userRef": { "type": "string" },
+        "userName": { "type": "string" },
+        "vote": { "type": "string", "enum": ["Yes", "No"] },
+        "feedback": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "issueRef", "userRef", "vote"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile collection"
+    },
+    "/issues/{issueId}": {
+      "schema": "Issue",
+      "description": "Civic issues collection"
+    },
+    "/reports/{reportId}": {
+      "schema": "Report",
+      "description": "Citizen reports collection"
+    },
+    "/verifications/{verificationId}": {
+      "schema": "Verification",
+      "description": "Resolution verifications collection"
+    }
+  }
+}
